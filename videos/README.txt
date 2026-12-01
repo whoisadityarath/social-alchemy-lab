@@ -10,5 +10,6 @@ WORK PAGE (work.html) — one sub-folder per brand (each becomes a folder)
   To add a brand or a video, edit the "brands" list in js/config.js.
 
 HOME PAGE (index.html) — the rotating wheel, 12 cards (vertical 9:16)
-  Cards 1-7 use each brand's 01.mp4; cards 8-12 use reel-8.mp4 ... reel-12.mp4.
+  Each card points at a video already in a brand folder — see "media" and
+  "wheelTitles" in js/config.js to swap which video plays on which card.
   Clicking a card opens it in the centre of the screen with sound and controls.

@@ -27,11 +27,17 @@ window.SITE = {
      Use .mp4 (H.264). Vertical 9:16 works best for the cards.             */
   media: {
     // Showreel wheel (the rotating fan of cards) — 12 cards
-    wheel1: "videos/bellavita/01.mp4", wheel2: "videos/giva/01.mp4",       wheel3: "videos/goat-life/01.mp4",
-    wheel4: "videos/gully-labs/01.mp4", wheel5: "videos/ethnic-wear/01.mp4", wheel6: "videos/modern-interior/01.mp4",
-    wheel7: "videos/urban-wear/01.mp4", wheel8: "videos/itc/01.mp4", wheel9: "videos/ringus-ai/01.mp4",
-    wheel10: "videos/reel-10.mp4",  wheel11: "videos/reel-11.mp4", wheel12: "videos/reel-12.mp4"
+    wheel1:  "videos/bellavita/01.mp4",         wheel2:  "videos/giva/01.mp4",       wheel3:  "videos/goat-life/01.mp4",
+    wheel4:  "videos/gully-labs/01.mp4",        wheel5:  "videos/master-engine-oil/01.mp4", wheel6: "videos/durga-puja/01.mp4",
+    wheel7:  "videos/urban-wear/01.mp4",        wheel8:  "videos/itc/01.mp4",        wheel9:  "videos/ringus-ai/01.mp4",
+    wheel10: "videos/urban-wear/02.mp4",        wheel11: "videos/ringus-ai/05.mp4",  wheel12: "videos/giva/02.mp4"
   },
+
+  // Name shown under each wheel card when it's opened in the pop-up (same order as wheel1 … wheel12)
+  wheelTitles: [
+    "Bellavita", "GIVA", "GOAT Life", "Gully Labs", "Master Engine Oil", "Durga Puja",
+    "Urban Wear", "ITC", "Ringus.ai", "Urban Wear", "Ringus.ai", "GIVA"
+  ],
 
   /* ---------- Work page: one folder per brand ----------
      Each brand opens to show its own videos. Put that brand's files in
@@ -52,15 +58,15 @@ window.SITE = {
     { name: "Ethnic Wear",     slug: "ethnic-wear",     category: "Fashion",            logo: "", tags: "saree ethnic fashion apparel",
       about: "Saree collection showcase ads.",
       videos: [ { title: "Saree collection", file: "videos/ethnic-wear/01.mp4" }, { title: "Festive edit", file: "videos/ethnic-wear/02.mp4" } ] },
-    { name: "Modern Interior", slug: "modern-interior", category: "Home & Lifestyle",   logo: "", tags: "interior home design decor",
-      about: "Interior design walkthroughs and product films.",
-      videos: [ { title: "Living room walkthrough", file: "videos/modern-interior/01.mp4" }, { title: "Decor highlights", file: "videos/modern-interior/02.mp4" } ] },
     { name: "Urban Wear",      slug: "urban-wear",      category: "Fashion",            logo: "", tags: "urban clothing fashion apparel",
       about: "Urban clothing ads and UGC.",
       videos: [ { title: "Clothing collection ad", file: "videos/urban-wear/01.mp4" }, { title: "Dress ad", file: "videos/urban-wear/02.mp4" } ] },
     { name: "ITC",             slug: "itc",             category: "FMCG",               logo: "", tags: "itc fmcg food consumer brand",
       about: "AI video ads for ITC.",
       videos: [ { title: "ITC ad 01", file: "videos/itc/01.mp4" }, { title: "ITC ad 02", file: "videos/itc/02.mp4" } ] },
+    { name: "Master Engine Oil", slug: "master-engine-oil", category: "Automotive",       logo: "", tags: "master engine oil lubricant automotive car bike motor",
+      about: "AI video ad for Master Engine Oil.",
+      videos: [ { title: "Engine oil ad", file: "videos/master-engine-oil/01.mp4" } ] },
     { name: "Ringus.ai",       slug: "ringus-ai",       category: "Tech & AI",          logo: "", tags: "ringus ai tech saas voice agent clinic healthcare tamil",
       about: "AI video ads and logo animation for Ringus.ai.",
       videos: [ { title: "Tamil ad", file: "videos/ringus-ai/01.mp4" }, { title: "Clinic ad", file: "videos/ringus-ai/02.mp4", thumb: 7 },
