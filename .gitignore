@@ -1,0 +1,8 @@
+# Local Claude / editor settings
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Over GitHub's 100 MB file limit — compress it (1080p, ~15 MB) and remove this line
+videos/ringus-ai/03.mp4
