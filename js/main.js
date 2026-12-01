@@ -87,27 +87,58 @@
   }, { threshold: 0.15 });
   $$(".reveal, .split").forEach((el, i) => { if (el.classList.contains("reveal")) el.style.transitionDelay = ((i % 4) * 0.08) + "s"; io.observe(el); });
 
-  /* ---------- Media slots: video if the file exists, animated placeholder if not ---------- */
-  function fillMedia(el, src, label) {
+  /* ---------- Media slots ----------
+     Every video has a small poster image (images/posters/<brand>-<nn>.jpg) that shows
+     instantly, and wheel cards play a light 6-second preview (videos/previews/...)
+     instead of the full file, so nothing waits on a big download.               */
+  const keyOf = src => src.replace(/^videos\//, "").replace(/\.mp4$/, "").replace(/\//g, "-");
+  const posterOf = src => "images/posters/" + keyOf(src) + ".jpg";
+  const previewOf = src => "videos/previews/" + keyOf(src) + ".mp4";
+
+  // opts.preview: play the light preview first (falls back to the full file)
+  // opts.lazy:    don't download anything until play() is called (poster only)
+  function fillMedia(el, src, label, opts = {}) {
     const ph = document.createElement("div");
     ph.className = "ph";
     ph.innerHTML = `<span class="ph-tag">${label || "Video placeholder"}</span>`;
     el.prepend(ph);
     if (!src) return null;
+    const poster = posterOf(src);
+    const pre = new Image(); pre.onload = () => { ph.style.display = "none"; }; pre.src = poster;
     const v = document.createElement("video");
-    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "metadata";
+    v.muted = true; v.loop = true; v.playsInline = true; v.poster = poster;
+    v.autoplay = !opts.lazy; v.preload = opts.lazy ? "none" : "auto";
     v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
     v.addEventListener("loadeddata", () => { ph.style.display = "none"; });
-    // A big video can fail to start when many load at once — retry a few times
-    // (with a growing pause) before falling back to the placeholder.
-    let tries = 0;
+    // No poster yet (a newly added video)? Load it and show a frame from inside instead.
+    pre.onerror = () => {
+      v.removeAttribute("poster");
+      if (!opts.lazy) return;
+      v.preload = "auto";
+      v.addEventListener("loadeddata", () => { v.pause(); v.currentTime = Math.min(opts.thumb ?? 1, (v.duration || 4) / 2); }, { once: true });
+      v.load();
+    };
+    // Try each source (preview, then full file), retrying briefly on a network hiccup,
+    // before falling back to the placeholder.
+    const sources = opts.preview ? [previewOf(src), src] : [src];
+    let si = 0, tries = 0;
     v.addEventListener("error", () => {
-      if (++tries > 4) { v.remove(); return; }
-      setTimeout(() => { v.src = src + (src.includes("?") ? "&" : "?") + "retry=" + tries; v.load(); }, 1200 * tries);
+      if (++tries > 2) { tries = 0; si++; }
+      if (si >= sources.length) { v.remove(); ph.style.display = ""; return; }
+      setTimeout(() => { v.src = sources[si] + (tries ? "?retry=" + tries : ""); v.load(); }, tries ? 900 * tries : 0);
     });
-    v.src = src;
+    v.src = sources[0];
     el.prepend(v);
     return v;
+  }
+  // a static poster image only (used for folder previews on the Work page)
+  function fillPoster(el, src) {
+    const ph = document.createElement("div"); ph.className = "ph"; el.prepend(ph);
+    if (!src) return;
+    const img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+    img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+    img.onload = () => { ph.style.display = "none"; }; img.onerror = () => img.remove();
+    img.src = posterOf(src); el.prepend(img);
   }
   // Only play videos while on screen (saves battery / bandwidth)
   const vio = new IntersectionObserver(entries => entries.forEach(e => {
@@ -116,7 +147,7 @@
   }), { threshold: 0.05 });
   function slot(el) {
     const key = el.dataset.slot;
-    fillMedia(el, M[key], el.dataset.label || (key + " placeholder"));
+    fillMedia(el, M[key], el.dataset.label || (key + " placeholder"), { preview: /^wheel\d+$/.test(key) });
     vio.observe(el);
   }
 
@@ -351,7 +382,7 @@
           '</div>' +
           '<div class="folder-meta"><span>' + b.category + '</span><span>' + b.videos.length + ' video' + (b.videos.length === 1 ? "" : "s") + '</span></div>';
         // the first 3 videos peek out of the folder
-        $$(".paper .media", f).forEach((m, k) => { const v = b.videos[k]; fillMedia(m, v && v.file, ""); vio.observe(m); });
+        $$(".paper .media", f).forEach((m, k) => { const v = b.videos[k]; fillPoster(m, v && v.file); });
         const open = () => { location.hash = b.slug; };
         f.addEventListener("click", open);
         f.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
@@ -377,16 +408,13 @@
         t.className = "tile";
         t.innerHTML = '<div class="media' + (k % 3 === 1 ? " light" : "") + '"></div><p class="cap"><span>' + v.title + '</span><small>' + pad(k + 1) + '</small></p>';
         const m = $(".media", t);
-        const vid = fillMedia(m, v.file, b.name + " · video " + pad(k + 1));
-        // thumbnail frame: the video's own "thumb" time from config, else ~1s in
-        // (many ads open on a black frame); plays on hover
-        const thumbAt = x => (typeof v.thumb === "number" ? Math.min(v.thumb, x.duration || v.thumb) : Math.min(1, (x.duration || 4) / 4));
-        if (vid) { vid.autoplay = false; vid.addEventListener("loadeddata", () => { vid.pause(); vid.currentTime = thumbAt(vid); }, { once: true }); }
-        m.addEventListener("mouseenter", () => { const x = $("video", m); if (x) x.play().catch(() => {}); });
-        m.addEventListener("mouseleave", () => { const x = $("video", m); if (x) { x.pause(); x.currentTime = thumbAt(x); } });
+        // poster shows instantly; the video only downloads when hovered or opened
+        fillMedia(m, v.file, b.name + " · video " + pad(k + 1), { lazy: true, thumb: v.thumb });
+        m.addEventListener("mouseenter", () => { const x = $("video", m); if (x) { x.preload = "auto"; x.play().catch(() => {}); } });
+        m.addEventListener("mouseleave", () => { const x = $("video", m); if (x) x.pause(); });
         t.addEventListener("click", () => {
           if (!$("video", m)) return;
-          lbVideo.src = v.file; lbTitle.textContent = b.name + " — " + v.title;
+          lbVideo.poster = posterOf(v.file); lbVideo.src = v.file; lbTitle.textContent = b.name + " — " + v.title;
           lb.classList.add("open"); lbVideo.muted = false; lbVideo.play().catch(() => {});
         });
         grid.appendChild(t);

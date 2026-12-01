@@ -1,4 +1,11 @@
 Put your video files in this folder (MP4, H.264, ideally under ~10 MB each).
+
+FAST LOADING
+  images/posters/<brand>-<nn>.jpg   still image shown instantly for every video
+  videos/previews/<brand>-<nn>.mp4  6-second, 360x640 loop played on the home wheel
+  Full videos only download when someone opens or hovers a video.
+  A new video without a poster still works — it just shows a frame from the
+  video itself until its poster/preview is made.
 Every spot on the site with an animated "placeholder" tag is a video slot.
 File names are set in js/config.js — change them there if you prefer other names.
 

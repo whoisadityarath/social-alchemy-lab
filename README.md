@@ -26,6 +26,10 @@ Videos go in `videos/<brand>/`, logos in `images/logos/`. See the README files i
 
 ## Note on video size
 
-`videos/ringus-ai/03.mp4` (logo animation, 156 MB) is not in this repository because
-GitHub rejects files over 100 MB. Export it smaller and remove its line from `.gitignore`.
-Large videos also load slowly on phones — aim for 1080p and roughly 10–15 MB per video.
+Pages stay fast because every video has a small poster image (`images/posters/`) that
+shows instantly, the home wheel plays light 6-second previews (`videos/previews/`), and
+full videos only download when someone opens or hovers one.
+
+The original Ringus.ai logo video (`videos/ringus-ai/03.mp4`, 156 MB) is over GitHub's
+100 MB limit, so the site uses an 18 MB re-encode (`logo-animation.mp4`) instead.
+Aim for 1080p and roughly 10–15 MB per video when adding new ones.
