@@ -98,7 +98,13 @@
     v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "metadata";
     v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
     v.addEventListener("loadeddata", () => { ph.style.display = "none"; });
-    v.addEventListener("error", () => v.remove());
+    // A big video can fail to start when many load at once — retry a few times
+    // (with a growing pause) before falling back to the placeholder.
+    let tries = 0;
+    v.addEventListener("error", () => {
+      if (++tries > 4) { v.remove(); return; }
+      setTimeout(() => { v.src = src + (src.includes("?") ? "&" : "?") + "retry=" + tries; v.load(); }, 1200 * tries);
+    });
     v.src = src;
     el.prepend(v);
     return v;
