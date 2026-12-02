@@ -641,3 +641,58 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .work-list .folders { margin-top: 34px; }
 .brand-view { padding-top: 24px; }
 @media (max-width: 820px) { .work-hero { padding-top: 96px; } }
+
+/* ==========================================================================
+   Home section fills the whole screen on every device (phone, tablet, laptop).
+   The wheel is sized from the screen's real height and width:
+   - laptops / landscape: a half-wheel rising from the bottom edge
+   - portrait phones / tablets: a full ring centred below the title
+   svh = the visible height on phones (address bar showing); lvh = the full
+   height once the address bar hides, so the white always reaches the edge.
+   ========================================================================== */
+.reel {
+  --top-space: 170px;
+  --R: min(720px, 47vw, calc((100vh - var(--top-space)) / 1.22));
+  --R: min(720px, 47vw, calc((100svh - var(--top-space)) / 1.22));
+  --cw: calc(var(--R) * .33);
+  margin: 0; border-radius: 0;
+  height: 100vh; height: 100lvh; min-height: 420px;
+}
+.wheel-card { border-radius: clamp(10px, calc(var(--R) * .03), 16px); }
+@media (min-width: 821px) and (max-width: 1240px) {
+  .reel { height: 100vh; height: 100lvh; }
+}
+
+/* Portrait phones and tablets: full ring of 12 cards, centred in the space under the title */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .reel {
+    --top-space: 160px;
+    --R: min(60vw, calc((100vh - var(--top-space) - 40px) / 2.6));
+    --R: min(60vw, calc((100svh - var(--top-space) - 40px) / 2.6));
+    --cw: calc(var(--R) * .45);
+    --cy: calc(var(--top-space) + 20px + var(--R) + var(--cw) * .67);   /* ring centre */
+    height: 100vh; height: 100lvh; min-height: 520px;
+  }
+  .wheel-stage { bottom: auto; top: var(--cy); }
+  .hub { --hub: calc(var(--R) * 1.2); bottom: auto; top: calc(var(--cy) - var(--hub) / 2); }
+  .hub text { font-size: 15px; }
+  .hub-me { top: 50%; transform: translate(-50%, -50%); }
+  .hub-me::before { display: none; }
+}
+
+/* Phones held sideways */
+@media (max-height: 500px) and (orientation: landscape) {
+  .reel { --top-space: 120px; min-height: 360px; }
+  .reel-top { padding-top: 24px; }
+}
+
+/* Footer without the Legal column */
+.footer-grid { grid-template-columns: 2fr 1fr 1fr; }
+
+/* Brand logos: shown on a small white badge so their real colours read on the dark folders */
+.folder-front .f-logo img, .folder:hover .f-logo img {
+  filter: none; background: #fff; border-radius: 8px; padding: 5px 9px;
+  max-height: 40px; max-width: 75%; object-fit: contain; box-shadow: 0 4px 12px -6px rgba(0,0,0,.5);
+}
+.bv-logo:has(img) { background: #fff; border: 0; }
+.bv-logo img { max-width: 86%; max-height: 44px; object-fit: contain; }
