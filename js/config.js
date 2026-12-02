@@ -49,7 +49,7 @@ window.SITE = {
     { name: "GIVA",            slug: "giva",            category: "Jewellery",          logo: "images/logos/giva.png", tags: "jewellery jewelry silver luxury",
       about: "Fine jewellery performance creatives.",
       videos: [ { title: "More than Jewelry, It's a Story", file: "videos/giva/01.mp4" }, { title: "GIVA product ad", file: "videos/giva/02.mp4" } ] },
-    { name: "GOAT Life",       slug: "goat-life",       category: "Lifestyle",          logo: "", tags: "lifestyle brand film",
+    { name: "GOAT Life",       slug: "goat-life",       category: "Lifestyle",          logo: "images/logos/goat-life.png", logoBg: "#252724", tags: "lifestyle brand film",
       about: "Lifestyle brand film and cut-downs.",
       videos: [ { title: "Not an ad — brand film", file: "videos/goat-life/01.mp4" } ] },
     { name: "Gully Labs",      slug: "gully-labs",      category: "Fashion",            logo: "images/logos/gully-labs.png", tags: "streetwear fashion apparel ugc sneakers",
