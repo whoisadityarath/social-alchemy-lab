@@ -7,6 +7,8 @@
   /* ---------- Contact details & socials from config ---------- */
   $$("[data-phone]").forEach(a => { a.href = "tel:" + S.phone; const t = $(".txt", a); if (t) t.textContent = S.phone; });
   $$("[data-email-line]").forEach(a => { a.href = "mailto:" + S.email; $(".txt", a).textContent = S.email; });
+  // second contact email (hidden if none is set in config.js)
+  $$("[data-email2-line]").forEach(a => { if (!S.email2) return a.remove(); a.href = "mailto:" + S.email2; $(".txt", a).textContent = S.email2; });
   $$("[data-social]").forEach(a => { const u = (S.socials || {})[a.dataset.social]; if (u) a.href = u; });
   $$("[data-book]").forEach(a => { if (S.bookingUrl) { a.href = S.bookingUrl; a.target = "_blank"; a.rel = "noopener"; } });
   $$("[data-year]").forEach(e => (e.textContent = new Date().getFullYear()));

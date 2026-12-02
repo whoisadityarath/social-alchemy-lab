@@ -7,13 +7,14 @@ window.SITE = {
   brand: "Social Alchemy Lab",
   phone: "7847876760",
   email: "socialalchemylabs@gmail.com",
+  email2: "aditya@socialalchemylab.si",   // second email shown on the Book a call page
 
   // Where "Send message" on the Book a call page delivers enquiries.
   // Format: "https://formsubmit.co/ajax/<your inbox email>". The first message
   // sends a one-time confirmation email to that inbox; click it and every
   // enquiry arrives there after that. Leave empty and the form opens the
   // visitor's email app instead.
-  formEndpoint: "",
+  formEndpoint: "https://formsubmit.co/ajax/socialalchemylabs@gmail.com",
 
   // Optional: a booking link (Calendly, Cal.com...). Empty = scroll to contact.
   bookingUrl: "",
