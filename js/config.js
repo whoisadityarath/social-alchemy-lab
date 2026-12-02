@@ -43,7 +43,7 @@ window.SITE = {
      Each brand opens to show its own videos. Put that brand's files in
      videos/<slug>/ (e.g. videos/bellavita/01.mp4) and list them below.       */
   brands: [
-    { name: "Bellavita",       slug: "bellavita",       category: "Beauty & Fragrance", logo: "", tags: "perfume fragrance luxury beauty",
+    { name: "Bellavita",       slug: "bellavita",       category: "Beauty & Fragrance", logo: "images/logos/bellavita.png", tags: "perfume fragrance luxury beauty",
       about: "Luxury perfume launch ads built for Reels and Shorts.",
       videos: [ { title: "CEO Man — Launch ad", file: "videos/bellavita/01.mp4" } ] },
     { name: "GIVA",            slug: "giva",            category: "Jewellery",          logo: "images/logos/giva.png", tags: "jewellery jewelry silver luxury",
@@ -55,13 +55,13 @@ window.SITE = {
     { name: "Gully Labs",      slug: "gully-labs",      category: "Fashion",            logo: "images/logos/gully-labs.png", tags: "streetwear fashion apparel ugc sneakers",
       about: "Streetwear drops and lookbook videos.",
       videos: [ { title: "Streetwear ad", file: "videos/gully-labs/01.mp4" } ] },
-    { name: "Urban Wear",      slug: "urban-wear",      category: "Fashion",            logo: "", tags: "urban clothing fashion apparel",
+    { name: "Urban Wear",      slug: "urban-wear",      category: "Fashion",            logo: "images/logos/urban-wear.png", logoBg: "#262022", tags: "urban clothing fashion apparel",
       about: "Urban clothing ads and UGC.",
       videos: [ { title: "Clothing collection ad", file: "videos/urban-wear/01.mp4" }, { title: "Dress ad", file: "videos/urban-wear/02.mp4" } ] },
     { name: "ITC",             slug: "itc",             category: "FMCG",               logo: "images/logos/itc.png", tags: "itc fmcg food consumer brand",
       about: "AI video ads for ITC.",
       videos: [ { title: "ITC ad 01", file: "videos/itc/01.mp4" }, { title: "ITC ad 02", file: "videos/itc/02.mp4" } ] },
-    { name: "Master Engine Oil", slug: "master-engine-oil", category: "Automotive",       logo: "", tags: "master engine oil lubricant automotive car bike motor",
+    { name: "Master Engine Oil", slug: "master-engine-oil", category: "Automotive",       logo: "images/logos/master-engine-oil.png", tags: "master engine oil lubricant automotive car bike motor",
       about: "AI video ad for Master Engine Oil.",
       videos: [ { title: "Engine oil ad", file: "videos/master-engine-oil/01.mp4" } ] },
     { name: "Ringus.ai",       slug: "ringus-ai",       category: "Tech & AI",          logo: "images/logos/ringus-ai.png", tags: "ringus ai tech saas voice agent clinic healthcare tamil",

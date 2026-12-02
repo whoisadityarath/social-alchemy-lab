@@ -334,7 +334,10 @@
     const view = $("#brand-view"), filters = $("#filters"), search = $("#search"), tools = $(".work-tools");
     const pad = n => String(n).padStart(2, "0");
     const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    const logoHTML = (b, cls) => b.logo ? '<img src="' + b.logo + '" alt="' + b.name + ' logo">' : '<span class="' + cls + '">Logo</span>';
+    // logoBg: badge colour for logos that aren't on white (e.g. a white-on-black logo)
+    const logoHTML = (b, cls) => b.logo
+      ? '<img src="' + b.logo + '" alt="' + b.name + ' logo"' + (b.logoBg ? ' style="background:' + b.logoBg + '"' : "") + '>'
+      : '<span class="' + cls + '">Logo</span>';
 
     // lightbox
     const lb = $("#lightbox"), lbVideo = $("video", lb), lbTitle = $(".lb-title", lb);
