@@ -64,7 +64,7 @@ window.SITE = {
     { name: "Master Engine Oil", slug: "master-engine-oil", category: "Automotive",       logo: "", tags: "master engine oil lubricant automotive car bike motor",
       about: "AI video ad for Master Engine Oil.",
       videos: [ { title: "Engine oil ad", file: "videos/master-engine-oil/01.mp4" } ] },
-    { name: "Ringus.ai",       slug: "ringus-ai",       category: "Tech & AI",          logo: "", tags: "ringus ai tech saas voice agent clinic healthcare tamil",
+    { name: "Ringus.ai",       slug: "ringus-ai",       category: "Tech & AI",          logo: "images/logos/ringus-ai.png", tags: "ringus ai tech saas voice agent clinic healthcare tamil",
       about: "AI video ads and logo animation for Ringus.ai.",
       videos: [ { title: "Tamil ad", file: "videos/ringus-ai/01.mp4" }, { title: "Clinic ad", file: "videos/ringus-ai/02.mp4", thumb: 7 },
                 { title: "Restaurant ad", file: "videos/ringus-ai/04.mp4", thumb: 10 }, { title: "E-commerce ad", file: "videos/ringus-ai/05.mp4" },
