@@ -69,7 +69,7 @@ window.SITE = {
       videos: [ { title: "Tamil ad", file: "videos/ringus-ai/01.mp4" }, { title: "Clinic ad", file: "videos/ringus-ai/02.mp4", thumb: 7 },
                 { title: "Restaurant ad", file: "videos/ringus-ai/04.mp4", thumb: 10 }, { title: "E-commerce ad", file: "videos/ringus-ai/05.mp4" },
                 { title: "Real estate ad", file: "videos/ringus-ai/06.mp4" }, { title: "Logo animation", file: "videos/ringus-ai/logo-animation.mp4" } ] },
-    { name: "Durga Puja",      slug: "durga-puja",      category: "Festive",            logo: "", tags: "durga puja festival festive pujo navratri shashthi saptami ashtami navami bengal",
+    { name: "Durga Puja",      slug: "durga-puja",      category: "Festive",            logo: "images/logos/durga-puja.png", tags: "durga puja festival festive pujo navratri shashthi saptami ashtami navami bengal",
       about: "A four-part festive film series for Durga Puja.",
       videos: [ { title: "Shashthi", file: "videos/durga-puja/01.mp4" }, { title: "Saptami", file: "videos/durga-puja/02.mp4" },
                 { title: "Ashtami", file: "videos/durga-puja/03.mp4" }, { title: "Navami", file: "videos/durga-puja/04.mp4" } ] }
