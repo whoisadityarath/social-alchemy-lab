@@ -663,21 +663,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .reel { height: 100vh; height: 100lvh; }
 }
 
-/* Portrait phones and tablets: full ring of 12 cards, centred in the space under the title */
+/* Portrait phones and tablets: a rotating semicircle that fills the tall screen.
+   The wheel is wider than the screen, so only its top arc of cards is visible,
+   and its centre is lifted just enough that the arc starts right under the title. */
 @media (orientation: portrait) and (max-width: 1024px) {
   .reel {
-    --top-space: 160px;
-    --R: min(60vw, calc((100vh - var(--top-space) - 40px) / 2.6));
-    --R: min(60vw, calc((100svh - var(--top-space) - 40px) / 2.6));
-    --cw: calc(var(--R) * .45);
-    --cy: calc(var(--top-space) + 20px + var(--R) + var(--cw) * .67);   /* ring centre */
+    --top-space: 165px;
+    --R: min(110vw, calc((100vh - var(--top-space) - 20px) / 1.22));
+    --R: min(110vw, calc((100svh - var(--top-space) - 20px) / 1.22));
+    --cw: calc(var(--R) * .33);
+    --cy: min(calc(var(--top-space) + 20px + var(--R) + var(--cw) * .67), 100vh);   /* wheel centre */
+    --cy: min(calc(var(--top-space) + 20px + var(--R) + var(--cw) * .67), 100svh);
     height: 100vh; height: 100lvh; min-height: 520px;
   }
   .wheel-stage { bottom: auto; top: var(--cy); }
-  .hub { --hub: calc(var(--R) * 1.2); bottom: auto; top: calc(var(--cy) - var(--hub) / 2); }
-  .hub text { font-size: 15px; }
-  .hub-me { top: 50%; transform: translate(-50%, -50%); }
-  .hub-me::before { display: none; }
+  .hub { bottom: auto; top: calc(var(--cy) - var(--hub) / 2); }
 }
 
 /* Phones held sideways */
