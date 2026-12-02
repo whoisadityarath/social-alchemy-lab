@@ -696,3 +696,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .bv-logo:has(img) { background: #fff; border: 0; }
 .bv-logo img { max-width: 86%; max-height: 44px; object-fit: contain; }
+
+/* Services + Book a call: same compact title and top spacing as the Work page */
+.page-top { padding-top: 112px !important; }
+.why.page-top .why-grid { margin-top: 34px; }
+.contact.page-top .contact-grid { margin-top: 34px; }
+.contact.page-top .intro { margin-top: 0; }
+@media (max-width: 820px) { .page-top { padding-top: 96px !important; } }
