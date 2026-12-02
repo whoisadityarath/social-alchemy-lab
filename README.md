@@ -24,6 +24,14 @@ Everything you'll normally change lives in **`js/config.js`**:
 
 Videos go in `videos/<brand>/`, logos in `images/logos/`. See the README files in those folders.
 
+## Domain
+
+The site is live at **https://www.socialalchemylab.site** (GitHub Pages; the `CNAME` file
+holds the domain, so keep it). DNS is at GoDaddy: four `A` records for `@` pointing to
+185.199.108.153 / .109.153 / .110.153 / .111.153, and `www` as a CNAME to
+`whoisadityarath.github.io`. socialalchemylab.site and the old github.io link both forward
+to the www address.
+
 ## Publishing a change
 
 GitHub Pages lets browsers reuse saved copies of files for up to 10 minutes. Before
