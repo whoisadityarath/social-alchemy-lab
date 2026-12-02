@@ -24,6 +24,12 @@ Everything you'll normally change lives in **`js/config.js`**:
 
 Videos go in `videos/<brand>/`, logos in `images/logos/`. See the README files in those folders.
 
+## Publishing a change
+
+GitHub Pages lets browsers reuse saved copies of files for up to 10 minutes. Before
+pushing, run `node tools/stamp-versions.js` — it adds a version code to the CSS/JS
+links in every page so visitors get the new files straight away.
+
 ## Note on video size
 
 Pages stay fast because every video has a small poster image (`images/posters/`) that
