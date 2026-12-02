@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Social Alchemy Lab — AI Creative Studio  (dark agency theme)
+   Social Alchemy Lab - AI Creative Studio  (dark agency theme)
    Display: Inter Tight (light, uppercase)  ·  Wordmark: Archivo Expanded
    ========================================================================== */
 :root {
@@ -470,7 +470,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* ==========================================================================
-   Brand logo strip (Trusted by brands at scale) — moves horizontally
+   Brand logo strip (Trusted by brands at scale) - moves horizontally
    ========================================================================== */
 .logos { position: relative; margin-top: 70px; padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; display: grid; gap: 14px; }
 .logos::before, .logos::after { content: ""; position: absolute; top: 0; bottom: 0; width: 140px; z-index: 2; pointer-events: none; }
@@ -492,7 +492,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .logo-item.has-img { border-style: solid; border-color: rgba(255, 255, 255, .08); }
 
 /* ==========================================================================
-   Work page — brand folders
+   Work page - brand folders
    ========================================================================== */
 .folders { display: grid; grid-template-columns: repeat(4, 1fr); gap: 46px 28px; margin-top: 50px; }
 .folder { cursor: pointer; perspective: 900px; outline: none; }

@@ -94,6 +94,21 @@
   const keyOf = src => src.replace(/^videos\//, "").replace(/\.mp4$/, "").replace(/\//g, "-");
   const posterOf = src => "images/posters/" + keyOf(src) + ".jpg";
   const previewOf = src => "videos/previews/" + keyOf(src) + ".mp4";
+  // light 720p web copy of each full video (falls back to the original file)
+  const webOf = src => "videos/web/" + keyOf(src) + ".mp4";
+
+  // A video element that tries each source in turn (moving on at once from a
+  // missing light copy, retrying the last one briefly on a network hiccup).
+  function srcChain(v, sources, onFail) {
+    let si = 0, tries = 0;
+    v.addEventListener("error", () => {
+      const last = si === sources.length - 1;
+      if (!last) si++;
+      else if (++tries > 2) { if (onFail) onFail(); return; }
+      setTimeout(() => { v.src = sources[si] + (tries ? "?retry=" + tries : ""); v.load(); }, tries ? 900 * tries : 0);
+    });
+    v.src = sources[0];
+  }
 
   // opts.preview: play the light preview first (falls back to the full file)
   // opts.lazy:    don't download anything until play() is called (poster only)
@@ -118,16 +133,9 @@
       v.addEventListener("loadeddata", () => { v.pause(); v.currentTime = Math.min(opts.thumb ?? 1, (v.duration || 4) / 2); }, { once: true });
       v.load();
     };
-    // Try each source (preview, then full file), retrying briefly on a network hiccup,
-    // before falling back to the placeholder.
-    const sources = opts.preview ? [previewOf(src), src] : [src];
-    let si = 0, tries = 0;
-    v.addEventListener("error", () => {
-      if (++tries > 2) { tries = 0; si++; }
-      if (si >= sources.length) { v.remove(); ph.style.display = ""; return; }
-      setTimeout(() => { v.src = sources[si] + (tries ? "?retry=" + tries : ""); v.load(); }, tries ? 900 * tries : 0);
-    });
-    v.src = sources[0];
+    // Try each source (preview, light copy, then the original) before falling back to the placeholder.
+    const sources = opts.preview ? [previewOf(src), webOf(src), src] : [webOf(src), src];
+    srcChain(v, sources, () => { v.remove(); ph.style.display = ""; });
     el.prepend(v);
     return v;
   }
@@ -176,14 +184,54 @@
     const titleOf = i => (S.wheelTitles && S.wheelTitles[i]) || (S.brands && S.brands[i] && S.brands[i].name) || "Showreel " + pad2(i + 1);
     let idx = 0, lastFocus = null;
 
+    // Full-length videos, warmed up ahead of time (on hover / touch, and quietly
+    // in the background on fast connections) so a card opens with no waiting.
+    const warmed = {};
+    function warm(i) {
+      const src = M["wheel" + (i + 1)];
+      if (!src || warmed[i]) return warmed[i];
+      const f = document.createElement("video");
+      f.playsInline = true; f.loop = true; f.preload = "auto"; f.poster = posterOf(src);
+      f.setAttribute("playsinline", "");
+      srcChain(f, [webOf(src), src]);
+      return (warmed[i] = f);
+    }
+    const net = navigator.connection || {};
+    const fastNet = !net.saveData && !/2g|3g/.test(net.effectiveType || "") && !matchMedia("(max-width: 820px)").matches;
+    if (fastNet) {
+      let wi = 0;
+      const next = () => { if (wi >= cards.length) return; const f = warm(wi++); if (!f) return next();
+        const go = () => setTimeout(next, 150); f.readyState >= 3 ? go() : (f.addEventListener("canplaythrough", go, { once: true }), f.addEventListener("error", go, { once: true })); };
+      addEventListener("load", () => setTimeout(next, 1500), { once: true });
+    }
+
+    let swapTimer;
     function show(i, animateSwap) {
       idx = (i + cards.length) % cards.length;
+      const src = M["wheel" + (idx + 1)];
       const style = $(".media", cards[idx]).className.replace(/\bmedia\b/, "").trim();
+      Object.values(warmed).forEach(f => f.pause());
       cmMedia.innerHTML = ""; cmMedia.className = "media " + style;
-      const v = fillMedia(cmMedia, M["wheel" + (idx + 1)], "Video placeholder");
-      if (v) {
-        v.controls = true; v.muted = false; v.loop = true;
-        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      clearInterval(swapTimer);
+      // 1) the light preview is already downloaded for the wheel, so it plays instantly
+      const pv = fillMedia(cmMedia, src, "Video placeholder", { preview: true });
+      if (pv) pv.play().catch(() => {});
+      // 2) the full video takes over as soon as it can play, from the start, with sound
+      const full = warm(idx);
+      if (full) {
+        full.controls = true; full.currentTime = 0; full.muted = false;
+        full.style.cssText = "z-index:2;opacity:0;transition:opacity .25s";
+        cmMedia.append(full);
+        const shown = idx;
+        const take = () => {
+          if (shown !== idx || !modal.classList.contains("open")) return;
+          clearInterval(swapTimer);
+          full.style.opacity = "1";
+          full.play().catch(() => { full.muted = true; full.play().catch(() => {}); });
+          setTimeout(() => { if (pv && full.style.opacity === "1") pv.remove(); }, 300);
+        };
+        if (full.readyState >= 3) take();
+        else { swapTimer = setInterval(() => { if (full.readyState >= 3) take(); }, 100); full.addEventListener("canplay", take, { once: true }); }
       }
       $("#cm-title").textContent = titleOf(idx);
       if (animateSwap) { cmCard.classList.remove("swap"); void cmCard.offsetWidth; cmCard.classList.add("swap"); }
@@ -210,7 +258,7 @@
     }
     function close() {
       if (!modal.classList.contains("open")) return;
-      const v = $("video", cmMedia); if (v) v.pause();
+      $$("video", cmMedia).forEach(v => v.pause()); clearInterval(swapTimer);
       const anim = cmCard.animate([{ transform: "none" }, { transform: flipFrom(cards[idx]) }], { duration: 550, easing: "cubic-bezier(.65,0,.35,1)" });
       modal.classList.remove("open");
       anim.onfinish = () => { cmMedia.innerHTML = ""; wheel.style.animationPlayState = ""; };
@@ -221,6 +269,9 @@
     cards.forEach((c, i) => {
       c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Open " + titleOf(i));
       c.addEventListener("click", () => open(i));
+      c.addEventListener("pointerenter", () => warm(i));
+      c.addEventListener("pointerdown", () => warm(i));
+      c.addEventListener("focus", () => warm(i));
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i); } });
     });
     $(".cm-close", modal).addEventListener("click", close);
@@ -311,17 +362,30 @@
       if (!data.name || !data.email || !data.message) {
         note.className = "form-note err"; note.textContent = "Please fill in your name, email and message."; return;
       }
+      if (data._honey) return; // hidden field only bots fill in
       if (S.formEndpoint) {
+        const btn = $("button[type=submit]", form);
+        btn.disabled = true; note.className = "form-note"; note.textContent = "Sending…";
         try {
-          const r = await fetch(S.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
-          if (!r.ok) throw new Error();
-          form.reset(); note.className = "form-note ok"; note.textContent = "Thanks! We'll get back to you within 24 hours.";
+          // Sends the enquiry to the studio's inbox (FormSubmit, or any service that accepts JSON)
+          const r = await fetch(S.formEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              name: data.name, email: data.email, company: data.company || "-", budget: data.budget || "-", message: data.message,
+              _replyto: data.email, _subject: "New enquiry from " + data.name + (data.company ? " (" + data.company + ")" : ""),
+              _template: "table", _captcha: "false"
+            })
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || "");
+          form.reset(); note.className = "form-note ok"; note.textContent = "Thanks! Your message has been sent. We'll get back to you within 24 hours.";
         } catch {
-          note.className = "form-note err"; note.textContent = "Something went wrong. Please email us directly.";
-        }
+          note.className = "form-note err"; note.textContent = "Something went wrong. Please email us at " + S.email + ".";
+        } finally { btn.disabled = false; }
       } else {
         const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || "-"}\nBudget: ${data.budget || "-"}\n\n${data.message}`;
-        location.href = `mailto:${S.email}?subject=${encodeURIComponent("New project enquiry — " + data.name)}&body=${encodeURIComponent(body)}`;
+        location.href = `mailto:${S.email}?subject=${encodeURIComponent("New project enquiry: " + data.name)}&body=${encodeURIComponent(body)}`;
         note.className = "form-note ok"; note.textContent = "Opening your email app…";
       }
     });
@@ -343,6 +407,10 @@
     const lb = $("#lightbox"), lbVideo = $("video", lb), lbTitle = $(".lb-title", lb);
     const closeLb = () => { lb.classList.remove("open"); lbVideo.pause(); lbVideo.removeAttribute("src"); lbVideo.load(); };
     $(".close", lb).onclick = closeLb;
+    // light copy missing? fall back to the original file
+    lbVideo.addEventListener("error", () => {
+      if (lb.classList.contains("open") && lbVideo.dataset.orig && !lbVideo.src.endsWith(lbVideo.dataset.orig)) { lbVideo.src = lbVideo.dataset.orig; lbVideo.play().catch(() => {}); }
+    });
     lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
 
@@ -413,11 +481,14 @@
         const m = $(".media", t);
         // poster shows instantly; the video only downloads when hovered or opened
         fillMedia(m, v.file, b.name + " · video " + pad(k + 1), { lazy: true, thumb: v.thumb });
+        t.addEventListener("pointerdown", () => { const x = $("video", m); if (x && x.preload !== "auto") { x.preload = "auto"; x.load(); } });
         m.addEventListener("mouseenter", () => { const x = $("video", m); if (x) { x.preload = "auto"; x.play().catch(() => {}); } });
         m.addEventListener("mouseleave", () => { const x = $("video", m); if (x) x.pause(); });
         t.addEventListener("click", () => {
           if (!$("video", m)) return;
-          lbVideo.poster = posterOf(v.file); lbVideo.src = v.file; lbTitle.textContent = b.name + " — " + v.title;
+          // same light copy the tile has been buffering, so it starts straight away
+          lbVideo.poster = posterOf(v.file); lbVideo.dataset.orig = v.file;
+          lbVideo.src = ($("video", m).currentSrc || "").replace(/\?retry=\d+$/, "") || webOf(v.file); lbTitle.textContent = b.name + ": " + v.title;
           lb.classList.add("open"); lbVideo.muted = false; lbVideo.play().catch(() => {});
         });
         grid.appendChild(t);
